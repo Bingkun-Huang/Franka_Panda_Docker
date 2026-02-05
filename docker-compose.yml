@@ -1,0 +1,36 @@
+services:
+  roscore:
+    image: franka_ros:dev
+    build: .docker
+    network_mode: host
+    privileged: true
+    stdin_open: true
+    tty: true
+    command: roscore
+
+  dev:
+    image: franka_ros:dev
+    build: .docker
+    network_mode: host
+    privileged: true
+    stdin_open: true
+    tty: true
+
+    environment:
+      - FCI_IP=${FCI_IP:-192.168.3.108}
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - XAUTHORITY=/tmp/.Xauthority
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/tmp/.Xauthority:rw
+
+      # 关键：把宿主机源码挂进来（你在宿主机 VSCode 编辑这里）
+      - ./ws/src:/catkin_ws/src:rw
+
+    depends_on:
+      - roscore
+
+    # 关键：常驻（像“小主机”），你用 exec 进去手动跑命令
+    command: bash -lc "sleep infinity"
